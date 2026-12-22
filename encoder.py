@@ -38,13 +38,13 @@ cipher = bytes(cipher)
 
 payload = struct.pack("<I", len(cipher) + 16 ) + salt + cipher
 
-f_obj = open(in_obj, "rb", errors="ignore")
+f_obj = open(in_obj, "r", errors="ignore")
 lines = f_obj.readlines()
 f_obj.close()
 
 capacity = 0 
 for l in lines:
-    strp = lines.lstrip()
+    strp = l.lstrip()
     if strp.startswith("v ") or strp.startswith("vn ") or strp.startswith("vt "):
         parts = strp.split()
         tag = parts[0]
@@ -77,30 +77,31 @@ if len(payload) > capacity:
 pos = 0
 payload_len = len(payload)
 
-def encode_coords(coord):
+def encode_coords(coord): #encoding part of the code
     global pos
     if pos < payload_len:
         byte = payload[pos]
-        pos += 1
+        pos += 1 
     else:
-        byte = secrets.randbelow(256)
-    s = coord.lstrip()
-    isneg=s.startswith("-")
-    val = abs(float(s))
-    base = int(round(val * 1000))
-    micro = (base*1000) + byte
-    whole = micro // 1000000
+        byte = secrets.randbelow(256) #encodes random bytes if dummy bytes are more than payload requires
+    #ACTUAL encoding login beins:
+    s = coord.lstrip() #strip the coordinate byte (trailing spaces and whatnot)
+    isneg=s.startswith("-") #dont lose the sign of the coord
+    val = abs(float(s)) 
+    base = int(round(val * 1000)) # round it to 3 decimal place
+    micro = (base*1000) + byte 
+    whole = micro // 1000000 
     frac = micro % 1000000
     sign = ""
     if isneg and micro > 0:
         sign = "-"
     return f"{sign}{whole}.{frac:06d}"
-outfile = open(out_obj, "w")
+outfile = open(out_obj, "w") 
 
-for l in lines:
+for l in lines: #encode (trust)
     strp = l.lstrip()
     if strp.startswith("v ") or strp.startswith("vn ") or strp.startswith("vt "):
-        parts = strp.split()
+        parts = strp.split() 
         tag = parts[0]
         maxc = 3
         if tag == "vt":
@@ -116,8 +117,8 @@ for l in lines:
         for i in range(1+count, len(parts)):
             new_parts.append(parts[i])
 
-        line = " ".join(new_parts) + "\n"
-    outfile.write(line)
+        l = " ".join(new_parts) + "\n"
+    outfile.write(l)
 outfile.close()
 print(f"Encoded {pos} bytes of payload into {out_obj}") #yay!!
 

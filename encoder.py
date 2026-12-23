@@ -1,3 +1,4 @@
+#encoder maybe idk hopefully
 import os
 import sys
 import lzma
